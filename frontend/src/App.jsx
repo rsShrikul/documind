@@ -3,6 +3,31 @@ import "./App.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
+const STEPS = [
+  { title: "Upload", text: "Choose any PDF: a report, paper, contract or notes." },
+  { title: "Ask", text: "Type your question in plain English." },
+  { title: "Get answers", text: "Read the answer along with the passages it came from." },
+];
+
+const REASONS = [
+  {
+    title: "Skip the scrolling",
+    text: "Stop searching through long PDFs by hand. Ask and get to the point.",
+  },
+  {
+    title: "Answers from your document",
+    text: "Replies are based on the text of your PDF, not on guesses from the internet.",
+  },
+  {
+    title: "Check the source",
+    text: "Every answer comes with the exact passages it used, so you can verify it.",
+  },
+  {
+    title: "Honest when it doesn't know",
+    text: "If the answer isn't in the document, DocuMind is built to say so.",
+  },
+];
+
 export default function App() {
   const [doc, setDoc] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -81,20 +106,27 @@ export default function App() {
     }
   }
 
+  const uploadInput = (
+    <input
+      type="file"
+      accept="application/pdf"
+      onChange={handleUpload}
+      disabled={uploading}
+      hidden
+    />
+  );
+
   return (
     <div className="app">
       <header>
         <h1>DocuMind</h1>
-        <label className="upload-btn">
-          {uploading ? "Processing..." : doc ? "Upload another PDF" : "Upload PDF"}
-          <input
-            type="file"
-            accept="application/pdf"
-            onChange={handleUpload}
-            disabled={uploading}
-            hidden
-          />
-        </label>
+        {doc && (
+          <label className="upload-btn">
+            {uploading && <span className="spinner" />}
+            {uploading ? "Processing..." : "Upload another PDF"}
+            {uploadInput}
+          </label>
+        )}
       </header>
 
       {doc && (
@@ -107,8 +139,51 @@ export default function App() {
 
       <main className="messages">
         {!doc && (
-          <p className="hint">Upload a PDF to start asking questions about it.</p>
+          <section className="landing">
+            <h2>Ask your PDF anything.</h2>
+            <p className="lead">
+              DocuMind is an AI assistant that reads your document and answers
+              your questions about it, with the sources shown.
+            </p>
+
+            <label className="upload-btn big">
+              {uploading && <span className="spinner" />}
+              {uploading ? "Processing..." : "Upload a PDF to start"}
+              {uploadInput}
+            </label>
+
+            <h3>How it works</h3>
+            <div className="grid steps">
+              {STEPS.map((s, i) => (
+                <div key={s.title} className="card" style={{ "--i": i }}>
+                  <span className="num">{i + 1}</span>
+                  <strong>{s.title}</strong>
+                  <p>{s.text}</p>
+                </div>
+              ))}
+            </div>
+
+            <h3>Why use it</h3>
+            <div className="grid">
+              {REASONS.map((r, i) => (
+                <div
+                  key={r.title}
+                  className="card"
+                  style={{ "--i": i + STEPS.length }}
+                >
+                  <strong>{r.title}</strong>
+                  <p>{r.text}</p>
+                </div>
+              ))}
+            </div>
+
+            <p className="fine">
+              Works with text-based PDFs. Scanned documents (images only) aren't
+              supported yet.
+            </p>
+          </section>
         )}
+
         {doc && messages.length === 0 && (
           <p className="hint">Ask anything about {doc.filename}.</p>
         )}
@@ -127,7 +202,13 @@ export default function App() {
           </div>
         ))}
 
-        {asking && <div className="msg ai">Thinking...</div>}
+        {asking && (
+          <div className="msg ai typing">
+            <span />
+            <span />
+            <span />
+          </div>
+        )}
         <div ref={bottomRef} />
       </main>
 
